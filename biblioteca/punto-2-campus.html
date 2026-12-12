@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 2 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article>
+<main>
+<h1>Misión IA EVA 3 · Punto 2 de 36</h1>
+<p>Separación de Controller, Service y Repository</p>
+<section>
+<h2>Arquitectura antes y después</h2>
+<p>Antes, el controlador consultaba los tres repositorios y armaba el estado del campus.</p>
+<pre>CampusController
+├── UsuarioRepository
+├── IntentoDiagnosticoRepository
+└── PracticaFortalecimientoRepository</pre>
+<p>Ahora el controlador usa el correo del estudiante autenticado, carga el modelo y devuelve la vista. CampusService coordina la lectura en una transacción de solo lectura. Los servicios de dominio reutilizan las consultas y conservan sus filtros por propietario.</p>
+<pre>CampusController
+└── CampusService → ResumenCampus → CampusController
+    ├── UsuarioService → UsuarioRepository
+    ├── IntentoDiagnosticoService → IntentoDiagnosticoRepository
+    └── FortalecimientoService → PracticaFortalecimientoRepository</pre>
+<p>La ruta <code>GET /ruta?vista=campus</code> entrega <code>estudiante</code>, <code>diagnosticoId</code>, <code>practicaRealizada</code> y <code>practicaCompletada</code> a la plantilla existente. El diagnóstico de referencia es el último completado. Cualquier ronda con respuestas cuenta como práctica realizada y la finalización depende de la última ronda.</p>
+</section>
+<section>
+<h2>Código</h2>
+<details><summary>CampusController.java antes del cambio</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details open=""><summary>CampusController.java corregido</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>CampusService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>ResumenCampus.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+</section>
+<section>
+<h2>Pruebas automatizadas</h2>
+<p><strong>15 aprobadas.</strong> Ocho pruebas de regresión y siete nuevas, sin fallos, errores ni omisiones. Las pruebas usaron H2 en memoria.</p>
+<table>
+<thead><tr><th scope="col">Caso nuevo</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td>Sin diagnóstico y nombre de respaldo</td><td>Aprobado</td></tr>
+<tr><td>Selección del último diagnóstico completado con otro intento abierto</td><td>Aprobado</td></tr>
+<tr><td>Fortalecimiento pendiente con y sin respuestas</td><td>Aprobado</td></tr>
+<tr><td>Fortalecimiento completado</td><td>Aprobado</td></tr>
+<tr><td>Ronda anterior completada y última ronda en curso</td><td>Aprobado</td></tr>
+<tr><td>Aislamiento por propietario en el servicio y en la ruta autenticada</td><td>Aprobado</td></tr>
+<tr><td>Nueve controladores sin referencias directas a repositorios</td><td>Aprobado</td></tr>
+</tbody>
+</table>
+<details><summary>Resultados de Maven Surefire</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Código de CampusServiceTest.java</summary><p>Se verifican el estado del diagnóstico y la navegación del estudiante con datos de prueba.</p></details>
+</section>
+<section>
+<h2>Comprobación local</h2>
+<p>La instancia del puerto 8081 arrancó con el perfil <code>demo-local</code> y la H2 aislada del diagnóstico, con validación del esquema y sin inicialización SQL. El inicio y el acceso devolvieron HTTP 200. La ruta del campus sin sesión devolvió HTTP 302 hacia el acceso. El recorrido autenticado se verificó mediante MockMvc y queda disponible para la comprobación manual.</p>
+</section>
+</main>
+</article></html>

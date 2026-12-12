@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Punto 21 · Biblioteca digital · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article>
+<nav aria-label="Documentación técnica">
+<a data-doc="doc-25" href="./puntos-13-19-bases-y-ambientes.html">Puntos 13 al 19</a>
+<a data-doc="doc-9" href="./punto-20-mongodb.html">MongoDB</a>
+<a data-doc="doc-10" href="./punto-21-biblioteca.html">Biblioteca</a>
+<a data-doc="doc-11" href="./punto-22-inicializacion.html">Inicialización</a>
+</nav>
+<main>
+<h1>Punto 21 · Biblioteca digital</h1>
+<p>La tarjeta Biblioteca digital del campus enlaza al módulo si su perfil está activo. El estudiante puede entrar desde el primer ingreso. El diagnóstico no condiciona el acceso.</p>
+<h2>Documento y operaciones</h2>
+<p><code>apuntes_estudiante</code> guarda <code>_id</code>, el identificador relacional <code>propietarioId</code>, título, contenido, una de las cinco habilidades, fechas de creación y edición y la fecha opcional de archivo. Archivar y recuperar actualizan el estado del mismo documento.</p>
+<ul>
+<li>Lista paginada de 12 apuntes por página. Búsqueda literal y sin distinción de mayúsculas por título. Filtros por habilidad y estado.</li>
+<li>Alta, consulta, edición, archivado y recuperación. Los títulos y contenidos admiten hasta 120 y 5.000 caracteres. Thymeleaf muestra el contenido como texto.</li>
+<li>Spring Security exige el rol ESTUDIANTE. El servicio deriva el propietario del usuario autenticado. Las consultas por documento y las modificaciones filtran por el identificador y el propietario. Los formularios de modificación usan POST con CSRF.</li>
+<li>El índice compuesto permite acotar las consultas por propietario y estado. Las listas ordenan por fecha de actualización e identificador. La búsqueda por fragmento se evalúa sobre los apuntes del propietario.</li>
+</ul>
+<h2>Pruebas</h2>
+<p>Las pruebas web cubren la tarjeta del campus, roles, CSRF, límites, paginación y escape del contenido. Las pruebas de repositorio verifican los filtros de propietario y búsqueda. En la verificación previa pasaron seis pruebas específicas y una comprobación de arranque sin Biblioteca. La prueba pendiente <code>BibliotecaPersistenciaTest</code> pasó posteriormente con MongoDB Community 8.0.38 local en <code>misionia_biblioteca_test</code>.</p>
+<h2>Recorrido con datos sintéticos</h2>
+<p>Dos estudiantes se registraron e iniciaron sesión con H2 en memoria y accedieron desde el campus sin completar el diagnóstico. El recorrido HTTP comprobó creación, consulta, edición, archivado y recuperación de apuntes persistidos en MongoDB, búsqueda literal, filtros, navegación de 12 resultados a una segunda página, validación del formulario y CSRF. La segunda cuenta no pudo listar, consultar, editar, archivar ni recuperar el apunte ajeno.</p>
+<p>Para revisar la Biblioteca mientras la instancia local esté activa, abre <code>127.0.0.1:8083</code>, crea una cuenta sintética, inicia sesión y selecciona <strong>Biblioteca digital</strong> en el campus. Los usuarios de esta instancia se pierden al detener H2 en memoria.</p>
+</main>
+</article></html>

@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 4 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main>
+<h1>Misión IA EVA 3 · Punto 4 de 36</h1>
+<p>Objetos de transferencia de datos y protección del banco de diagnóstico</p>
+<section>
+<h2>Entidad, DTO y mapeo</h2>
+<p><code>Desafio</code> es la entidad JPA que representa el registro persistido, su identidad y su estado. Un DTO describe los datos que cruzan una frontera de la aplicación. <code>DesafioFormulario</code> es un DTO de entrada con los campos editables y sus validaciones. Es una clase JavaBean para conservar el enlace del formulario y el puntaje inicial de 350. <code>DesafioDocenteVista</code> es un DTO de salida definido como <code>record</code>, con componentes de lectura para el listado y el detalle docente.</p>
+<p>El mapeo copia de forma explícita los campos. Al editar, el controlador recibe el ID de la ruta y el servicio carga el desafío con el bloqueo existente antes de aplicar los campos del formulario. La activación se conserva como operación independiente.</p>
+<pre>Formulario Thymeleaf
+    ↓ DesafioFormulario
+DesafioController → IDesafioService → DesafioServiceImpl
+                                           ↓ mapeo explícito
+                                     Desafio → Repositorio JPA
+
+Repositorio JPA → DesafioServiceImpl → DesafioDocenteVista → Thymeleaf docente
+                          └→ DesafioPublicado → PreguntaDiagnostico → JSON estudiantil</pre>
+</section>
+<section>
+<h2>Validación y navegación del formulario</h2>
+<dl>
+<dt><code>@ModelAttribute</code></dt><dd>Enlaza los campos recibidos al atributo <code>desafio</code> del modelo.</dd>
+<dt><code>@Valid</code></dt><dd>Aplica las validaciones declaradas en el DTO antes de guardar.</dd>
+<dt><code>BindingResult</code></dt><dd>Recoge errores de vinculación, validación y publicación para que Thymeleaf los muestre junto al campo correspondiente.</dd>
+<dt><code>RedirectAttributes</code></dt><dd>Transporta el mensaje temporal de confirmación al listado después de una operación correcta.</dd>
+</dl>
+</section>
+<section>
+<h2>Inventario de tipos</h2>
+<table><thead><tr><th scope="col">Tipo</th><th scope="col">Uso</th></tr></thead><tbody>
+<tr><td><code>DesafioFormulario</code></td><td>Nuevo. Alta, edición y lectura de las ocho misiones iniciales.</td></tr>
+<tr><td><code>DesafioDocenteVista</code></td><td>Nuevo. Listado, detalle y listado de error docente.</td></tr>
+<tr><td><code>DesafioPublicado</code> y <code>Opcion</code></td><td>Reutilizados. Captura de evaluación interna y opciones de las preguntas.</td></tr>
+<tr><td><code>PreguntaDiagnostico</code>, <code>EstadoIntento</code>, <code>Confirmacion</code> y <code>Resultado</code></td><td>Reutilizados. API de diagnóstico y perfil con los contratos JSON existentes.</td></tr>
+<tr><td><code>Estado</code>, <code>Actividad</code> y <code>Retroalimentacion</code> de fortalecimiento</td><td>Reutilizados. Pregunta visible y retroalimentación de la actividad ya respondida.</td></tr>
+<tr><td><code>Registro</code>, <code>ResumenCampus</code> y records docentes</td><td>Reutilizados. Registro, campus, seguimiento e informes.</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2>Código anterior y posterior</h2>
+<details><summary>Antes · DesafioController.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · DesafioController.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Antes · IDesafioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · IDesafioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Antes · DesafioServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · DesafioServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Antes · InicioLocalConfig.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · InicioLocalConfig.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Nuevo · DesafioFormulario.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Nuevo · DesafioDocenteVista.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+</section>
+<section>
+<h2>Relación con la rúbrica</h2>
+<table><thead><tr><th scope="col">Aspecto</th><th scope="col">Evidencia</th></tr></thead><tbody>
+<tr><td>Estructura y organización</td><td>Tipos de entrada y salida separados de JPA. Los controladores usan la interfaz de servicio.</td></tr>
+<tr><td>Validaciones</td><td>Bean Validation y errores de publicación con los mensajes y campos anteriores.</td></tr>
+<tr><td>Integridad de datos</td><td>ID de ruta, estado independiente, bloqueo en edición, orden y puntaje vigentes y capturas históricas preservadas.</td></tr>
+</tbody></table>
+<p>La relación se presenta según los aspectos indicados para el punto 4.</p>
+</section>
+<section>
+<h2>Pruebas y verificación local</h2>
+<p><strong>21 pruebas de referencia y 25 en la suite final, todas aprobadas.</strong> Las cuatro nuevas verifican alta y edición con DTO, campos ajenos al formulario, modelos docentes, errores, orden, las ocho misiones iniciales y los campos JSON con protección de soluciones y hashes. La prueba de seguridad existente edita el banco mediante el nuevo DTO y confirma que el intento anterior sigue evaluándose con su captura original.</p>
+<details><summary>Resultados de referencia</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Resultados de la suite final</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 25, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<p>El perfil <code>preparar-demo</code> se adaptó al formulario DTO. Su recurso se deserializó en una prueba y se verificaron las ocho misiones, sin ejecutar el perfil sobre las bases existentes. La instancia del puerto 8081 usa <code>demo-local</code> y la H2 aislada del diagnóstico.</p>
+</section>
+</main></article></html>

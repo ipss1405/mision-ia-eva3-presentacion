@@ -1,0 +1,106 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 5 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main>
+<h1>Misión IA EVA 3 · Punto 5 de 36</h1>
+<p>Entidades JPA, integridad y base para el historial docente</p>
+<section>
+<h2>Inventario de entidades</h2>
+<table>
+<thead><tr><th scope="col">Entidad</th><th scope="col">Tabla y PK</th><th scope="col">Responsabilidad y restricciones</th></tr></thead>
+<tbody>
+<tr><td>Usuario</td><td><code>usuario · Long IDENTITY</code></td><td>Cuenta y rol. Correo único y obligatorio.</td></tr>
+<tr><td>Desafio</td><td><code>desafio · Long IDENTITY</code></td><td>Banco del diagnóstico. Orden de publicación positivo y único cuando existe.</td></tr>
+<tr><td>IntentoDiagnostico</td><td><code>intento_diagnostico · UUID</code></td><td>Avance, puntajes y captura histórica. FK al usuario; los intentos legados pueden carecer de captura.</td></tr>
+<tr><td>RespuestaIntento</td><td><code>respuesta_intento · Long IDENTITY</code></td><td>Alternativa confirmada. FK al intento; intento y orden forman una clave única.</td></tr>
+<tr><td>ActividadFortalecimiento</td><td><code>actividad_fortalecimiento · Long IDENTITY</code></td><td>Banco de prácticas. Clave de semilla única cuando existe.</td></tr>
+<tr><td>PracticaFortalecimiento</td><td><code>practica_fortalecimiento · UUID</code></td><td>Ronda personalizada. FK a usuario e intento; diagnóstico y ronda son únicos en el mapeo.</td></tr>
+<tr><td>RegistroAuditoria</td><td><code>registro_auditoria · Long IDENTITY</code></td><td>Entidad nueva. Fecha, actor obligatorio, objeto lógico, operación y nombres de campos modificados.</td></tr>
+</tbody>
+</table>
+<p><code>respuesta_fortalecimiento</code> es la tabla de una colección embebida. <code>mision_ia_migracion</code> es una tabla auxiliar del SQL anterior. Ambas carecen de entidad propia.</p>
+<details><summary>Columnas físicas · usuario</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · desafio</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · intento_diagnostico</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · respuesta_intento</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · actividad_fortalecimiento</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · practica_fortalecimiento</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · registro_auditoria</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+<details><summary>Columnas físicas · respuesta_fortalecimiento</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+</section>
+<section>
+<h2>Modelo entidad-relación</h2>
+<p>Las flechas continuas representan claves foráneas. Las discontinuas representan capturas o referencias lógicas.</p>
+<h3>Antes</h3>
+<pre>respuesta_intento ── intento_id ────────→ intento_diagnostico
+practica_fortalecimiento ─ diagnostico_id → intento_diagnostico
+intento_diagnostico ─ propietario_id ────→ usuario
+practica_fortalecimiento ─ propietario_id → usuario
+respuesta_fortalecimiento ─ practica_id ─→ practica_fortalecimiento
+
+intento_diagnostico ··· desafios_json ··→ desafío capturado
+practica_fortalecimiento · actividades_json / idBanco ·→ actividad de origen</pre>
+<h3>Después</h3>
+<pre>respuesta_intento ── intento_id ────────→ intento_diagnostico
+practica_fortalecimiento ─ diagnostico_id → intento_diagnostico
+intento_diagnostico ─ propietario_id ────→ usuario
+practica_fortalecimiento ─ propietario_id → usuario
+respuesta_fortalecimiento ─ practica_id ─→ practica_fortalecimiento
+registro_auditoria ─ actor_id ───────────→ usuario
+
+intento_diagnostico ··· desafios_json ··→ desafío capturado
+practica_fortalecimiento · actividades_json / idBanco ·→ actividad de origen
+registro_auditoria ··· tipo_objeto + objeto_id ··→ desafío o actividad</pre>
+<p>La FK <code>actor_id</code> exige un usuario existente y restringe su eliminación si conserva registros. <code>tipo_objeto</code> y <code>objeto_id</code> forman una referencia lógica para dos bancos. El índice compuesto agrupa el historial por objeto y permite ordenarlo por fecha e ID. El resumen recibe nombres enumerados de campos. Por ejemplo, registra que cambió el campo de respuesta correcta sin guardar su valor.</p>
+</section>
+<section>
+<h2>Código y DDL</h2>
+<details><summary>Entidad RegistroAuditoria.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>Repositorio RegistroAuditoriaRepository.java</summary><p>Los límites se tipan en la consulta. El orden estable usa fecha e identificador.</p><pre><code>and (cast(:desde as Instant) is null or a.fechaEvento &gt;= :desde)
+and (cast(:hasta as Instant) is null or a.fechaEvento &lt; :hasta)</code></pre></details>
+<details><summary>Migración manual V005__registro_auditoria.sql</summary><p>La migración prepara las tablas, relaciones e índices conforme al modelo. Se conserva la explicación y el alcance de la validación histórica.</p></details>
+<details><summary>Índices y restricciones físicas de la tabla nueva</summary><p>La verificación revisó los tipos de columna, las claves primarias y foráneas y los índices usados por el modelo de datos.</p></details>
+</section>
+<section>
+<h2>Conceptos de persistencia</h2>
+<dl>
+<dt>ORM, JPA e Hibernate</dt><dd>ORM traduce objetos y relaciones a filas. JPA declara las reglas de esa traducción y Hibernate las ejecuta para H2.</dd>
+<dt>PK, FK, UUID e IDENTITY</dt><dd>La PK identifica una fila. La FK referencia una fila de otra tabla. Los intentos y las rondas usan UUID. Usuario y Auditoría usan un Long generado por la base mediante IDENTITY.</dd>
+<dt>LAZY, Embeddable y ElementCollection</dt><dd>LAZY permite diferir la carga del actor. RespuestaFortalecimiento es un valor embebido. ElementCollection guarda sus valores ordenados en una tabla ligada a la práctica.</dd>
+<dt>DDL e índices</dt><dd>DDL declara tablas y restricciones. El índice de auditoría organiza el acceso al historial por tipo, objeto, fecha e ID.</dd>
+</dl>
+</section>
+<section>
+<h2>Migración, conservación y restauración</h2>
+<p>Se detuvo la instancia anterior del 8081 para obtener el respaldo de H2 por fuera de la aplicación. Se verificó la restauración del ZIP y se aplicó V005 sobre una copia independiente. Se compararon metadatos, recuentos y huellas de filas en orden de PK antes y después. Las huellas se calcularon sobre las filas completas de cada tabla sin incluir contenido de filas en el informe.</p>
+<table>
+<thead><tr><th scope="col">Tabla física</th><th scope="col">Antes</th><th scope="col">Después</th><th scope="col">Contenido anterior</th></tr></thead>
+<tbody><tr><td><code>actividad_fortalecimiento</code></td><td>81</td><td>81</td><td>Igual</td></tr>
+<tr><td><code>desafio</code></td><td>11</td><td>11</td><td>Igual</td></tr>
+<tr><td><code>intento_diagnostico</code></td><td>123</td><td>123</td><td>Igual</td></tr>
+<tr><td><code>mision_ia_migracion</code></td><td>3</td><td>3</td><td>Igual</td></tr>
+<tr><td><code>practica_fortalecimiento</code></td><td>17</td><td>17</td><td>Igual</td></tr>
+<tr><td><code>registro_auditoria</code></td><td>Sin tabla</td><td>0</td><td>Tabla nueva</td></tr>
+<tr><td><code>respuesta_fortalecimiento</code></td><td>57</td><td>57</td><td>Igual</td></tr>
+<tr><td><code>respuesta_intento</code></td><td>481</td><td>481</td><td>Igual</td></tr>
+<tr><td><code>usuario</code></td><td>63</td><td>63</td><td>Igual</td></tr></tbody>
+</table>
+<details><summary>Evidencia de respaldo y restauración</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<details><summary>Metadatos físicos anteriores</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<details><summary>Metadatos físicos posteriores</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<p>La copia migrada arrancó con <code>demo-local</code>, <code>ddl-auto=validate</code> e inicialización SQL deshabilitada. El acceso del 8081 respondió HTTP 200. No se añadieron eventos históricos ni se activó el registro automático.</p>
+</section>
+<section>
+<h2>Pruebas y relación con la rúbrica</h2>
+<p>Pasaron las 25 pruebas de referencia y las 29 de la suite final. Las cuatro nuevas comprobaron persistencia, enums por nombre, carga diferida, orden del historial, restricciones obligatorias y protección del actor frente a borrados en cascada. Usaron una H2 en memoria con el DDL de V005.</p>
+<details><summary>Suite de referencia</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 25, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Suite final</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 29, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<table><thead><tr><th scope="col">Aspecto de la rúbrica indicado</th><th scope="col">Evidencia del proyecto</th></tr></thead><tbody>
+<tr><td>Modelo de datos y relaciones</td><td>Siete entidades, claves y referencias históricas diferenciadas.</td></tr>
+<tr><td>Validaciones e integridad</td><td>Campos obligatorios, FK sin cascada, validaciones SQL y conservación de los datos anteriores.</td></tr>
+<tr><td>Auditoría</td><td>Modelo de eventos, actor, objeto y operación. La captura automática corresponde a una etapa posterior.</td></tr>
+</tbody></table>
+<p>La relación se expone con base en los aspectos indicados para el punto 5.</p>
+</section>
+</main></article></html>

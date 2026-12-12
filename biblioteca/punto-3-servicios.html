@@ -1,0 +1,72 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 3 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main>
+<h1>Misión IA EVA 3 · Punto 3 de 36</h1>
+<p>Interfaces e implementaciones de servicios</p>
+<section>
+<h2>Arquitectura</h2>
+<pre>Antes
+Controlador → Servicio concreto → Repositorio
+
+Después
+Controlador → Interfaz del servicio
+                      ↑ implementa
+               Bean ServiceImpl → Interfaces de otros servicios
+                                → Repositorios
+
+Ejemplo
+CampusController → ICampusService
+                          ↑ implementa
+                   CampusServiceImpl
+                    ├── IUsuarioService
+                    ├── IIntentoDiagnosticoService
+                    └── IFortalecimientoService</pre>
+<dl>
+<dt><code>interface</code></dt><dd>Declara las operaciones disponibles para quienes consumen el servicio.</dd>
+<dt><code>implements</code></dt><dd>Vincula una clase concreta al contrato que se compromete a cumplir.</dd>
+<dt><code>@Override</code></dt><dd>Permite al compilador verificar que el método de la clase coincide con el contrato.</dd>
+<dt><code>@Service</code></dt><dd>Registra la implementación como bean de Spring. Las anotaciones transaccionales permanecen en la implementación.</dd>
+</dl>
+<p>Con inyección por constructor, Spring resuelve el único bean del tipo pedido. Los nueve controladores siguen sin acceso directo a repositorios.</p>
+<details><summary>Constructor anterior de CampusController</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Constructor actual de CampusController</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+</section>
+<section>
+<h2>Servicios e implementaciones</h2>
+<table><thead><tr><th scope="col">Interfaz</th><th scope="col">Implementación</th></tr></thead><tbody>
+<tr><td><code>ICampusService</code></td><td><code>CampusServiceImpl</code></td></tr>
+<tr><td><code>IDesafioService</code></td><td><code>DesafioServiceImpl</code></td></tr>
+<tr><td><code>IIntentoDiagnosticoService</code></td><td><code>IntentoDiagnosticoServiceImpl</code></td></tr>
+<tr><td><code>IBancoFortalecimiento</code></td><td><code>BancoFortalecimientoImpl</code></td></tr>
+<tr><td><code>IFortalecimientoService</code></td><td><code>FortalecimientoServiceImpl</code></td></tr>
+<tr><td><code>ISeguimientoDocenteService</code></td><td><code>SeguimientoDocenteServiceImpl</code></td></tr>
+<tr><td><code>IUsuarioService</code></td><td><code>UsuarioServiceImpl</code></td></tr>
+</tbody></table>
+<p><code>UsuarioServiceImpl</code> es el único bean que implementa <code>UserDetailsService</code> y también implementa <code>IUsuarioService</code>. Spring Security conserva la carga de usuarios por correo, BCrypt y los roles. El campus, el registro y la preparación del docente consumen el contrato de negocio.</p>
+<p>Los records compartidos de las firmas permanecen junto a sus contratos. Se conservan sus campos, la validación y la exclusión de la captura de desafíos del JSON de resultados. El bloque de validación de claves se comparte mediante la clase concreta <code>PoliticaClave</code>.</p>
+</section>
+<section><h2>Código anterior y posterior</h2>
+<section><h3>CampusService</h3><details><summary>Antes · CampusService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Contrato · ICampusService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Implementación · CampusServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details></section>
+<section><h3>DesafioService</h3><details><summary>Antes · DesafioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Contrato · IDesafioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Implementación · DesafioServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details></section>
+<section><h3>IntentoDiagnosticoService</h3><details><summary>Antes · IntentoDiagnosticoService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Contrato · IIntentoDiagnosticoService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Implementación · IntentoDiagnosticoServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details></section>
+<section><h3>BancoFortalecimiento</h3><details><summary>Antes · BancoFortalecimiento.java</summary><p>Las capas de servicio y repositorio separan la validación, la persistencia y el DTO que devuelve la interfaz.</p></details><details><summary>Contrato · IBancoFortalecimiento.java</summary><p>Las capas de servicio y repositorio separan la validación, la persistencia y el DTO que devuelve la interfaz.</p></details><details><summary>Implementación · BancoFortalecimientoImpl.java</summary><p>Las capas de servicio y repositorio separan la validación, la persistencia y el DTO que devuelve la interfaz.</p></details></section>
+<section><h3>FortalecimientoService</h3><details><summary>Antes · FortalecimientoService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Contrato · IFortalecimientoService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Implementación · FortalecimientoServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details></section>
+<section><h3>SeguimientoDocenteService</h3><details><summary>Antes · SeguimientoDocenteService.java</summary><p>El repositorio recupera una página y un total filtrados. El orden incluye un criterio estable de desempate.</p></details><details><summary>Contrato · ISeguimientoDocenteService.java</summary><p>El repositorio recupera una página y un total filtrados. El orden incluye un criterio estable de desempate.</p></details><details><summary>Implementación · SeguimientoDocenteServiceImpl.java</summary><p>El repositorio recupera una página y un total filtrados. El orden incluye un criterio estable de desempate.</p></details></section>
+<section><h3>UsuarioService</h3><details><summary>Antes · UsuarioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Contrato · IUsuarioService.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Implementación · UsuarioServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details></section>
+</section>
+<section>
+<h2>Resultados</h2>
+<table><thead><tr><th scope="col">Etapa</th><th scope="col">Pruebas ejecutadas</th><th scope="col">Resultado</th></tr></thead><tbody>
+<tr><td>CampusService</td><td>10</td><td>Aprobadas</td></tr>
+<tr><td>DesafioService</td><td>2</td><td>Aprobadas</td></tr>
+<tr><td>IntentoDiagnosticoService</td><td>12</td><td>Aprobadas</td></tr>
+<tr><td>BancoFortalecimiento</td><td>5</td><td>Aprobadas</td></tr>
+<tr><td>FortalecimientoService</td><td>14</td><td>Aprobadas</td></tr>
+<tr><td>SeguimientoDocenteService</td><td>2</td><td>Aprobadas</td></tr>
+<tr><td>UsuarioService</td><td>1</td><td>Aprobadas</td></tr>
+</tbody></table>
+<p>La ejecución final aprobó las 18 pruebas de regresión y tres verificaciones nuevas. Cubrió la resolución de beans, los metadatos transaccionales, el inicio de sesión por HTTP con ambos roles, el campus, el CRUD docente y la exportación PDF. Las pruebas previas cubren la concurrencia, la protección de datos por propietario y el diagnóstico y fortalecimiento completos.</p>
+<details><summary>Salida final de Maven Surefire</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<p>El inicio de sesión se comprobó con cuentas de prueba en una H2 en memoria y un servidor HTTP local de puerto aleatorio. En el puerto 8081 se verificó el arranque con la base H2 aislada de diagnóstico y la redirección del campus sin sesión. La comprobación con cuentas de la base del 8081 queda disponible para revisión manual.</p>
+<p>Durante la migración hubo un fallo de acceso al caché del compilador y un fallo de compilación incremental. La verificación por etapas continuó con acceso a la caché Maven y salidas de compilación independientes. La ejecución final completó todas las pruebas.</p>
+</section>
+</main></article></html>

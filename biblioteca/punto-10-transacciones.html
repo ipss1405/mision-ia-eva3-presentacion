@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Punto 10 · Transacciones · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><!DOCTYPE html>
+
+<html lang="es">
+<title>Punto 10 · Transacciones | Misión IA EVA 3</title>
+<main>
+<h1>Punto 10 · Transacciones</h1>
+<p>El proyecto cumple el punto con los límites transaccionales existentes. Los cambios de los puntos 11 y 12 son consultas de lectura.</p>
+<h2>Límites y propagación</h2>
+<p>Los servicios de diagnóstico y fortalecimiento delimitan la actualización de respuestas y del progreso. En ambos bancos, el servicio docente reúne la modificación y su evento de auditoría. Las consultas de seguimiento y de historial se ejecutan con <code>readOnly = true</code>, una indicación para Spring y el proveedor JPA. La autorización se comprueba de forma independiente.</p>
+<pre>Controlador → servicio docente (@Transactional)
+                ├─ Bloqueo y cambio del recurso
+                └─ RegistroCambiosDocentes (MANDATORY) → guardar evento
+                   Una transacción → commit o rollback de ambas escrituras</pre>
+<p><code>@Transactional(propagation = Propagation.MANDATORY)</code> exige que el registro de cambios se invoque dentro de una transacción activa. El evento se guarda y sincroniza con la misma transacción. Ante una excepción de ejecución que provoca rollback, ambas escrituras se revierten.</p>
+<p><code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> mantiene bloqueos en las filas que coordinan las escrituras de diagnóstico, práctica y bancos. Las búsquedas de intentos y prácticas que reciben datos de un estudiante conservan el filtro por propietario.</p>
+<h2>Evidencia</h2>
+<ul>
+<li><code>RegistroCambiosDocentes.registrar</code> declara <code>MANDATORY</code>.</li>
+<li><code>AuditoriaDocenteTest</code> verifica el rollback, la autorización y las operaciones concurrentes en los bancos.</li>
+<li><code>FortalecimientoServiceTest.conservaUnaRespuestaAnteEnviosSimultaneosYSeparaLasRondas</code> comprueba la contención entre envíos.</li>
+<li><code>InterfacesServiceTest</code> verifica la configuración efectiva de las transacciones de los servicios.</li>
+</ul>
+<p>La ejecución conjunta completó 49 pruebas sin fallos, incluidas las 46 de referencia. El registro se conserva en <code>target/punto1112-pruebas.log</code>.</p>
+<h2>Relación con la rúbrica</h2>
+<p>Los límites definidos en la capa Service, la persistencia atómica y la comprobación de concurrencia respaldan la organización del código y la integridad de los datos.</p>
+</main>
+</html>
+</article></html>

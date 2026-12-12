@@ -1,0 +1,87 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 6 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main>
+<h1>Misión IA EVA 3 · Punto 6 de 36</h1>
+<p>Herencia JPA con EvaluacionEstudiante y JOINED</p>
+<section>
+<h2>Herencia, clase abstracta y polimorfismo</h2>
+<p><code>EvaluacionEstudiante</code> es una clase abstracta porque cada evaluación guardada es un diagnóstico o una práctica. En Java, <code>extends</code> permite que ambas clases compartan el UUID, el propietario y las fechas. La identidad persistente y el estado común se almacenan en la raíz. El puntaje y las reglas de finalización siguen en cada subtipo.</p>
+<p>Con <code>@MappedSuperclass</code>, las entidades heredan mapeos cuyos campos se guardan en sus propias tablas. Con <code>@Entity</code> y <code>@Inheritance</code>, existe una raíz consultable. El polimorfismo permite recuperar diagnósticos y prácticas en una misma consulta por estudiante.</p>
+<table><thead><tr><th scope="col">Estrategia</th><th scope="col">Aplicación al proyecto</th></tr></thead><tbody>
+<tr><td>SINGLE_TABLE</td><td>Una tabla y un discriminador. Mezclaría puntajes, reglas y columnas de ambos subtipos.</td></tr>
+<tr><td>JOINED</td><td>Una tabla raíz y dos tablas concretas. La PK de cada subtipo es FK a la raíz. Conserva los UUID y permite mantener las referencias a diagnósticos y prácticas concretos.</td></tr>
+<tr><td>TABLE_PER_CLASS</td><td>Los campos comunes se repiten en las tablas concretas. La consulta polimórfica combina resultados mediante una unión y requiere IDs únicos en la jerarquía.</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2>Diagramas de clases y tablas</h2>
+<h3>Clases</h3>
+<pre>Antes
+IntentoDiagnostico             PracticaFortalecimiento
+UUID, propietario, fechas      UUID, propietario, fechas
+
+Después
+              EvaluacionEstudiante (abstracta)
+                 UUID, propietario, fechas
+                         ▲       ▲
+              extends ───┘       └─── extends
+   IntentoDiagnostico              PracticaFortalecimiento
+   puntajeJuego y completado       puntaje y regla por fechaFin</pre>
+<h3>Tablas</h3>
+<pre>Antes
+usuario ← propietario ─ intento_diagnostico ← diagnostico_id ─ practica_fortalecimiento
+usuario ← propietario ─ practica_fortalecimiento
+respuesta_intento → intento_diagnostico
+respuesta_fortalecimiento → practica_fortalecimiento
+
+Después
+usuario ← propietario ─ evaluacion_estudiante (UUID, tipo, fechas)
+                         ↑ PK/FK                 ↑ PK/FK
+                    intento_diagnostico ←── practica_fortalecimiento
+                               diagnostico_id
+respuesta_intento → intento_diagnostico
+respuesta_fortalecimiento → practica_fortalecimiento</pre>
+</section>
+<section>
+<h2>Código anterior y posterior</h2>
+<details><summary>Antes · fragmentos de los mapeos concretos</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Después · EvaluacionEstudiante.java</summary><p>El modelo de herencia JOINED unifica las evaluaciones. Las consultas ordenadas proyectan las evaluaciones del propietario autorizado.</p></details>
+<details><summary>Después · IntentoDiagnostico.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Después · PracticaFortalecimiento.java</summary><p>El modelo de herencia JOINED unifica las evaluaciones. Las consultas ordenadas proyectan las evaluaciones del propietario autorizado.</p></details>
+<details><summary>Consulta polimórfica real · EvaluacionEstudianteRepository.java</summary><p>El modelo de herencia JOINED unifica las evaluaciones. Las consultas ordenadas proyectan las evaluaciones del propietario autorizado.</p></details>
+<details><summary>Proyección de lectura · EvaluacionHistorial.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<p>La consulta devuelve ID, tipo y fechas, filtra por propietario y desempata por UUID. La proyección se usa en pruebas de integración. No tiene endpoint ni pantalla.</p>
+</section>
+<section>
+<h2>Migración y respaldo</h2>
+<p>Tomcat y Hikari cerraron de forma ordenada. Se restauró el ZIP del punto 5 en una carpeta aparte y se comprobó la igualdad byte a byte. V006 se aplicó en otra copia. La prevalidación encontró cero UUID en común y cero referencias huérfanas. Se conservaron los 21 intentos sin propietario y las dos capturas diagnósticas nulas. Los campos que son obligatorios en una práctica se protegen mediante una restricción por subtipo.</p>
+<p>Las 140 filas raíz corresponden a 123 intentos y 17 prácticas. Las huellas se calcularon sobre todas las columnas históricas, uniendo los campos trasladados a la raíz. No se exportó el contenido de las respuestas ni de las capturas al informe.</p>
+<table><thead><tr><th scope="col">Tabla histórica</th><th scope="col">Antes</th><th scope="col">Después</th><th scope="col">Huella</th></tr></thead><tbody><tr><td><code>actividad_fortalecimiento</code></td><td>81</td><td>81</td><td>Igual</td></tr>
+<tr><td><code>desafio</code></td><td>11</td><td>11</td><td>Igual</td></tr>
+<tr><td><code>intento_diagnostico</code></td><td>123</td><td>123</td><td>Igual</td></tr>
+<tr><td><code>mision_ia_migracion</code></td><td>3</td><td>3</td><td>Igual</td></tr>
+<tr><td><code>practica_fortalecimiento</code></td><td>17</td><td>17</td><td>Igual</td></tr>
+<tr><td><code>registro_auditoria</code></td><td>0</td><td>0</td><td>Igual</td></tr>
+<tr><td><code>respuesta_fortalecimiento</code></td><td>57</td><td>57</td><td>Igual</td></tr>
+<tr><td><code>respuesta_intento</code></td><td>481</td><td>481</td><td>Igual</td></tr>
+<tr><td><code>usuario</code></td><td>63</td><td>63</td><td>Igual</td></tr></tbody></table>
+<details><summary>V006__evaluacion_estudiante_joined.sql</summary><p>La migración prepara las tablas, relaciones e índices conforme al modelo. Se conserva la explicación y el alcance de la validación histórica.</p></details>
+<details><summary>Verificación del respaldo y arranque</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<details><summary>Prevalidación, huellas y claves anteriores</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<details><summary>Correspondencia, huellas y claves posteriores</summary><p>El ensayo comparó las restricciones, las filas y la trazabilidad antes y después de la migración. Las huellas y los respaldos operativos permanecen en el proyecto privado.</p></details>
+<p>La copia migrada arrancó primero en un puerto local efímero con <code>ddl-auto=validate</code>. Después se verificó el cierre y se activó el puerto 8081. La recuperación se apoya en el ZIP restaurado, sin depender de que H2 revierta el DDL.</p>
+</section>
+<section>
+<h2>Pruebas y relación con la rúbrica</h2>
+<p>Pasaron las 29 pruebas de referencia y las 33 de la suite final. Las cuatro nuevas comprueban persistencia JOINED, proyección y orden del historial, filtrado por propietario, nulabilidad y relación práctica–diagnóstico. Las regresiones mantienen la cobertura de resultados históricos, concurrencia, transacciones y contratos JSON.</p>
+<details><summary>Pruebas de referencia</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 29, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Pruebas finales</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<table><thead><tr><th scope="col">Aspecto indicado</th><th scope="col">Evidencia</th></tr></thead><tbody>
+<tr><td>Modelo de datos</td><td>Raíz abstracta y entidades concretas con responsabilidades separadas.</td></tr>
+<tr><td>Relaciones</td><td>PK/FK entre raíz y subtipos, FK al propietario y relación práctica–diagnóstico conservada.</td></tr>
+<tr><td>Estrategias de herencia</td><td>Comparación de tres estrategias, implementación JOINED y consulta con proyección.</td></tr>
+</tbody></table>
+</section>
+</main></article></html>

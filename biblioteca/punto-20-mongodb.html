@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Punto 20 · MongoDB y ambientes · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article>
+<nav aria-label="Documentación técnica">
+<a data-doc="doc-25" href="./puntos-13-19-bases-y-ambientes.html">Puntos 13 al 19</a>
+<a data-doc="doc-9" href="./punto-20-mongodb.html">MongoDB</a>
+<a data-doc="doc-10" href="./punto-21-biblioteca.html">Biblioteca</a>
+<a data-doc="doc-11" href="./punto-22-inicializacion.html">Inicialización</a>
+</nav>
+<main>
+<h1>Punto 20 · MongoDB y ambientes</h1>
+<p>Spring Data MongoDB almacena los apuntes personales. Spring Data JPA sigue administrando usuarios, evaluaciones, resultados y auditoría en PostgreSQL o H2. La configuración de MongoDB y su repositorio están separados de los repositorios JPA. La aplicación crea el cliente Mongo únicamente con el perfil <code>biblioteca</code>.</p>
+<h2>Configuración por ambiente</h2>
+<ul>
+<li>Desarrollo: activar <code>biblioteca</code> sobre el arranque relacional de desarrollo, con <code>MISIONIA_MONGO_DEV_URI</code> y la base <code>misionia_biblioteca_dev</code>.</li>
+<li>Pruebas: usar <code>biblioteca-test</code> con <code>biblioteca</code> cuando se levante Spring. La integración emplea <code>MISIONIA_MONGO_TEST_URI</code> y la base <code>misionia_biblioteca_test</code>.</li>
+<li>Producción: <code>prod,biblioteca</code>, con la base <code>misionia_biblioteca_prod</code> y la URI <code>MISIONIA_MONGO_PROD_URI</code>. Se requiere una conexión SRV autenticada con TLS y verificación del nombre del servidor.</li>
+</ul>
+<h2>Preparación de Atlas después de la aprobación</h2>
+<ol>
+<li>Crear el proyecto y el clúster. Añadir solo la IP de salida necesaria en la lista de acceso. <a href="https://www.mongodb.com/docs/atlas/security/ip-access-list/">Configuración de red</a></li>
+<li>Preparar la colección de producción con una cuenta de inicialización y seguir el <a data-doc="doc-11" href="./punto-22-inicializacion.html">procedimiento del punto 22</a>. Crear una cuenta de aplicación con los permisos de lectura, inserción y actualización limitados a <code>misionia_biblioteca_prod.apuntes_estudiante</code>. Restringir la cuenta al clúster que corresponda.</li>
+<li>Obtener la URI desde Connect → Drivers. Indicar <code>/misionia_biblioteca_prod</code> como base, conservar los parámetros de Atlas y codificar los caracteres reservados de las credenciales. <a href="https://www.mongodb.com/docs/atlas/driver-connection/">Conexión mediante drivers</a></li>
+<li>En la raíz de EVA 3, iniciar <code>.\iniciar-prod.ps1 -Biblioteca</code> cuando 8081 esté libre. PowerShell pide de forma oculta la contraseña de PostgreSQL y la contraseña del usuario MongoDB de aplicación. El script construye la URI Atlas con TLS y la fuente de autenticación admin. Los secretos se entregan al proceso hijo y se filtran del registro.</li>
+</ol>
+<p>El arranque habitual sin el parámetro <code>-Biblioteca</code> conserva solo <code>prod</code>.</p>
+<h2>Validación en ambientes separados</h2>
+<p>La revisión local usó MongoDB Community 8.0.38 desde el ZIP oficial con SHA-256 verificado. El servidor portátil escucha solo en <code>127.0.0.1:27028</code> y sus datos se guardan bajo <code>target/mongodb-local-eva3</code>. No se instaló un servicio Windows.</p>
+<p>La instancia de revisión en <code>127.0.0.1:8083</code> combina H2 en memoria para los usuarios y MongoDB local en <code>misionia_biblioteca_dev</code> para los apuntes. La prueba Maven de persistencia usa una base distinta, <code>misionia_biblioteca_test</code>.</p>
+<p>En Atlas se confirmaron manualmente la colección de producción vacía, el validador Strict con acción Error y dos índices READY. El 5 de diciembre de 2026, una prueba externa con mongosh y el usuario temporal cuenta de aplicación terminó con código 0. Confirmó autenticación en admin y lectura autorizada sobre misionia_biblioteca_prod.apuntes_estudiante. No se ejecutaron escrituras. El 6 de diciembre de 2026, la cuenta permanente cuenta de aplicación también se autenticó y obtuvo autorización de lectura en la misma colección, con código de salida 0. La prueba no realizó escrituras. La instancia local usa loopback y no comprueba TLS ni roles de Atlas.</p>
+<p>En la comprobación previa al arranque conjunto, PostgreSQL abrió una conexión JDBC con verify-full y devolvió el rol y el esquema esperados. Una sesión de mongosh con cuenta de aplicación confirmó únicamente find, insert y update sobre la colección, mediante una consulta de privilegios y una lectura sin escrituras. Spring Boot inició con prod y biblioteca en el puerto 8081 y el formulario de acceso devolvió HTTP 200. La Biblioteca redirigió una solicitud anónima al login. Quedan pendientes la comprobación desde una sesión de estudiante y las pruebas manuales de persistencia.</p>
+</main>
+</article></html>

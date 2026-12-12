@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 8 · Auditoría automática · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main><h1>Misión IA EVA 3 · Punto 8 · Auditoría automática</h1>
+<section>
+<h2>Metadatos e historial de cambios</h2>
+<p><code>@EnableJpaAuditing</code> activa la captura de metadatos. <code>AuditorAware&lt;Usuario&gt;</code> entrega el docente que el servicio resolvió desde Spring Security y cuyo rol comprobó en la base. <code>AuditingEntityListener</code> completa <code>@CreatedBy</code> y <code>@CreatedDate</code> de cada evento de <code>RegistroAuditoria</code>. Los bancos determinan qué recurso cambió, qué operación ocurrió y qué nombres de campos se registran.</p>
+<pre>Sesión docente → verificar cuenta y rol persistido
+    → validar y bloquear el objeto según las reglas del banco
+    → comparar el cambio efectivo
+        ├── sin cambios → sin evento
+        └── con cambios → guardar el cambio y RegistroAuditoria
+                            └── listener completa actor y fecha
+    → confirmar o revertir ambas escrituras</pre>
+</section>
+<section>
+<h2>Detección, atomicidad y trazabilidad</h2>
+<p>Los desafíos comparan el estado anterior con los valores efectivos después de aplicar la publicación. Las actividades comparan la estructura del ejercicio validado y normalizado. Una edición equivalente y las transiciones de estado repetidas quedan sin evento. Las altas de objetos distintos generan sus respectivos eventos.</p>
+<p>El escritor exige una transacción activa y mantiene el actor disponible hasta completar el guardado y el <code>flush</code>. Al salir limpia o restaura ese contexto. Un rollback revierte el cambio y el evento juntos. El historial conserva nombres de campos, no sus valores. La inicialización de los bancos tiene rutas internas propias y queda fuera del registro docente.</p>
+<p>La auditoría comprende cambios de los dos bancos a través de la aplicación. No reconstruye eventos previos ni registra operaciones SQL directas. Se reutilizan la tabla, su FK obligatoria, los enums y el índice del punto 5.</p>
+</section>
+<section>
+<h2>Código</h2>
+<details><summary>AuditoriaJpaConfig.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>AuditorDocente.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>RegistroAuditoria.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>RegistroCambiosDocentes.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>DesafioServiceImpl.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>BancoFortalecimientoImpl.java</summary><p>Las capas de servicio y repositorio separan la validación, la persistencia y el DTO que devuelve la interfaz.</p></details>
+</section>
+<section>
+<h2>Pruebas y relación con la rúbrica</h2>
+<p>Pasaron 39 pruebas de referencia, 44 en la etapa de auditoría y 46 en la ejecución conjunta. Las nuevas pruebas de auditoría cubren el actor y su fecha, cambios efectivos, concurrencia, operaciones sin autorización y rollback en ambos sentidos. La preparación de los bancos se comprobó sin eventos docentes.</p>
+<details><summary>Referencia</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 39, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Verificación de auditoría antes de incorporar el historial</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<table><thead><tr><th scope="col">Aspecto indicado</th><th scope="col">Evidencia</th></tr></thead><tbody>
+<tr><td>Integridad de datos</td><td>Una transacción une modificación y evento; los bloqueos conservan el control de concurrencia.</td></tr>
+<tr><td>Auditoría</td><td>Actor autenticado y verificado, fecha, recurso, operación y campos efectivos.</td></tr>
+<tr><td>Organización</td><td>El servicio compara cambios y Spring Data completa los metadatos.</td></tr>
+</tbody></table>
+</section></main></article></html>

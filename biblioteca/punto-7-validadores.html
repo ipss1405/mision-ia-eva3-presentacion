@@ -1,0 +1,55 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 7 de 36 · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main>
+<h1>Misión IA EVA 3 · Punto 7 de 36</h1>
+<p>Validadores personalizados con Jakarta Bean Validation</p>
+<section>
+<h2>Validaciones estándar y personalizadas</h2>
+<p><code>@NotBlank</code>, <code>@Size</code> y <code>@Pattern</code> comprueban propiedades individuales. <code>@ClavesCoincidentes</code> y <code>@RespuestaCorrectaValida</code> evalúan la relación entre campos de un objeto. La confirmación se compara sin recortar ni normalizar. La regla de disponibilidad de C y D se comparte entre el formulario y la entidad persistida.</p>
+<table><thead><tr><th scope="col">Capa</th><th scope="col">Responsabilidad</th></tr></thead><tbody>
+<tr><td>Frontend</td><td>Los atributos HTML ayudan a completar los campos y Thymeleaf muestra sus errores.</td></tr>
+<tr><td>Backend</td><td><code>@Valid</code> aplica las restricciones del DTO. <code>BindingResult</code> recibe los errores de campo y detiene el guardado cuando corresponde.</td></tr>
+<tr><td>Servicio</td><td>Conserva el límite de 72 bytes UTF-8, la política de cuentas, el control de correo duplicado y las condiciones de publicación, puntaje y orden.</td></tr>
+<tr><td>Persistencia y base de datos</td><td>El <code>@AssertTrue</code> de <code>Desafio</code> comprueba la regla al persistir. Las restricciones SQL vigentes protegen la integridad y la unicidad.</td></tr>
+</tbody></table>
+<pre>Formulario HTML → Solicitud HTTP → @Valid sobre el DTO
+                                    ├── Error → addPropertyNode → BindingResult → th:errors
+                                    └── Válido → Servicio → Entidad → Base de datos</pre>
+</section>
+<section>
+<h2>Anatomía de una restricción</h2>
+<dl>
+<dt><code>@Constraint</code></dt><dd>Asocia la anotación a su clase validadora.</dd>
+<dt><code>ConstraintValidator</code> e <code>isValid</code></dt><dd>La interfaz relaciona la anotación con el tipo de datos. El método indica si el objeto satisface la regla.</dd>
+<dt><code>@Target(TYPE)</code></dt><dd>Aplica la anotación sobre el DTO completo para leer varios campos.</dd>
+<dt><code>@Retention(RUNTIME)</code></dt><dd>Mantiene la anotación accesible durante la ejecución.</dd>
+<dt><code>message</code>, <code>groups</code> y <code>payload</code></dt><dd>Definen el mensaje, los grupos de validación y los metadatos opcionales de la violación.</dd>
+<dt><code>addPropertyNode</code></dt><dd>Asocia la regla de clase con <code>confirmacion</code> o <code>respuestaDisponible</code>, conservando el lugar del error en Thymeleaf.</dd>
+</dl>
+</section>
+<section>
+<h2>Código anterior y posterior</h2>
+<details><summary>Antes · AccesoController.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · AccesoController.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Antes · DesafioFormulario.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · DesafioFormulario.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>Antes · Desafio.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details><details><summary>Después · Desafio.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>ClavesCoincidentes.java</summary><p>El validador comprueba el contrato del formulario antes de delegar al servicio. Los mensajes conservan el contexto del campo.</p></details>
+<details><summary>ClavesCoincidentesValidator.java</summary><p>El validador comprueba el contrato del formulario antes de delegar al servicio. Los mensajes conservan el contexto del campo.</p></details>
+<details><summary>RespuestaCorrectaValida.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>RespuestaCorrectaValidaValidator.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+<details><summary>DisponibilidadRespuesta.java</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+</section>
+<section>
+<h2>Pruebas y relación con la rúbrica</h2>
+<p>Pasaron las 33 pruebas de referencia y las 39 de la suite final. Las seis nuevas cubren igualdad exacta y límites, solicitudes HTTP inválidas, el límite de 72 bytes UTF-8, correo duplicado, alternativas C y D, mensajes, alta y edición docentes, persistencia directa y el recurso de las ocho misiones iniciales.</p>
+<details><summary>Pruebas de referencia</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<details><summary>Pruebas finales</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 39, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<table><thead><tr><th scope="col">Aspecto indicado</th><th scope="col">Evidencia</th></tr></thead><tbody>
+<tr><td>Validaciones</td><td>Reglas declarativas entre campos y mensajes asociados a las propiedades existentes.</td></tr>
+<tr><td>Integridad de datos</td><td>Solicitudes inválidas sin escrituras, protección de la entidad y reglas de servicio conservadas.</td></tr>
+<tr><td>Auditoría</td><td>El modelo de auditoría existente se conserva. Este punto no habilita el registro automático.</td></tr>
+</tbody></table>
+<p>Las pruebas usaron H2 en memoria. La instancia del 8081 conserva la base aislada del punto 6 y arranca con validación del esquema.</p>
+</section>
+</main></article></html>

@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Misión IA EVA 3 · Punto 9 · Historial docente de auditoría · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article><main><h1>Misión IA EVA 3 · Punto 9 · Historial docente de auditoría</h1><p><strong>Historial docente.</strong> Se reprodujo el SQLSTATE 42P18 en PostgreSQL 17.12 local. Tras tipar ambos parámetros temporales con <code>cast(... as Instant)</code>, se aprobaron siete pruebas en PostgreSQL local y siete en H2. Incluyeron resultados, recuento, paginación y límites de fecha. El equipo comprobó manualmente el historial sin filtros en Supabase después de la corrección.</p>
+<section>
+<h2>Consulta docente de solo lectura</h2>
+<p>El menú docente permite abrir el historial. La tabla muestra fecha y hora de Santiago, responsable, banco, ID del recurso, operación y nombres de campos. Ofrece filtros por banco, operación, día local e ID. El estado vacío distingue entre un historial sin eventos y una consulta sin coincidencias.</p>
+<pre>GET /admin/auditoria → controlador y Pageable
+    → IHistorialAuditoriaService → filtros y autorización
+    → RegistroAuditoriaRepository → JOIN con el actor y proyección DTO
+    → Page&lt;EventoAuditoriaVista&gt; → vista Thymeleaf docente</pre>
+</section>
+<section>
+<h2>Paginación, orden y protección de datos</h2>
+<p>La consulta aplica los filtros en la base y ordena por fecha descendente e ID descendente. <code>Pageable</code> limita las filas leídas; los enlaces conservan los filtros. El día se convierte al intervalo entre dos medianoches consecutivas en <code>America/Santiago</code>, incluida la primera y excluida la segunda. La proyección selecciona solo el nombre del actor en la misma consulta, evitando N+1 y evitando cargar su hash o correo para esta vista.</p>
+<p>Spring Security restringe la ruta al rol docente. El servicio también verifica la cuenta persistida. No se exponen operaciones de edición o eliminación y las respuestas se sirven con <code>Cache-Control: no-store</code>.</p>
+</section>
+<section>
+<h2>Código</h2>
+<details><summary>HistorialAuditoriaController.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>IHistorialAuditoriaService.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>HistorialAuditoriaServiceImpl.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>RegistroAuditoriaRepository.java</summary><p>Los límites se tipan en la consulta. El orden estable usa fecha e identificador.</p><pre><code>and (cast(:desde as Instant) is null or a.fechaEvento &gt;= :desde)
+and (cast(:hasta as Instant) is null or a.fechaEvento &lt; :hasta)</code></pre></details>
+<details><summary>EventoAuditoriaVista.java</summary><p>La auditoría registra fecha, tipo de evento y operación. El historial ordena por fecha e identificador, usa páginas y aplica límites temporales tipados.</p></details>
+<details><summary>Vista Thymeleaf</summary><p>Referencia académica del proyecto. Consulta los apartados de arquitectura, persistencia o pruebas para la explicación del componente.</p></details>
+</section>
+<section>
+<h2>Pruebas y relación con la rúbrica</h2>
+<p>Las 46 pruebas finales incluyen la verificación del acceso docente, estado vacío, filtros combinados, límites del día local, paginación estable y exclusión de datos privados del responsable.</p>
+<details><summary>Suite conjunta</summary><p>Salida histórica de pruebas.</p><pre>Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 46, Failures: 0, Errors: 0, Skipped: 0</pre></details>
+<table><thead><tr><th scope="col">Aspecto indicado</th><th scope="col">Evidencia</th></tr></thead><tbody>
+<tr><td>Auditoría y trazabilidad</td><td>Consulta quién cambió cada recurso, cuándo, cómo y en qué campos.</td></tr>
+<tr><td>Organización</td><td>Controlador MVC, interfaz de servicio, repositorio existente y DTO de salida.</td></tr>
+<tr><td>Integridad y seguridad</td><td>Vista restringida y de solo lectura, con datos mínimos y orden reproducible.</td></tr>
+</tbody></table>
+</section></main></article></html>

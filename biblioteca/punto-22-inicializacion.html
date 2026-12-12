@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Punto 22 · Inicialización de datos · Misión IA EVA 3</title><style>html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081a24;color:#edf7f5;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header,article{max-width:70rem;margin:auto;padding:1rem 1.3rem}article section{margin:1rem 0;padding:1rem 1.25rem;background:#0b2530;border:1px solid #31565b;border-radius:.75rem}a{color:#9fffea}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap;background:#061820;padding:1rem;border-radius:.5rem}img{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #35555b;padding:.48rem;text-align:left}.tabla{overflow-x:auto}details{margin:.7rem 0}summary{color:#9fffea;cursor:pointer}.tag{color:#ffbf69}</style><header><a href="../index.html">Volver a la presentación</a></header><article>
+<nav aria-label="Documentación técnica">
+<a data-doc="doc-25" href="./puntos-13-19-bases-y-ambientes.html">Puntos 13 al 19</a>
+<a data-doc="doc-9" href="./punto-20-mongodb.html">MongoDB</a>
+<a data-doc="doc-10" href="./punto-21-biblioteca.html">Biblioteca</a>
+<a data-doc="doc-11" href="./punto-22-inicializacion.html">Inicialización</a>
+</nav>
+<main>
+<h1>Punto 22 · Inicialización de datos</h1>
+<p>Se conservan el <a data-doc="doc-26" href="./supabase-inicializacion-manual.html">script SQL relacional</a> y la carga de diagnóstico, Fortalecimiento y primer docente. Activar Biblioteca no ejecuta ese aprovisionamiento.</p>
+<h2>Colección MongoDB</h2>
+<ol>
+<li>Con una cuenta de inicialización selecciona la base MongoDB del ambiente. En una sesión autorizada de <code>mongosh</code>, ejecuta <code>load("docs/mongodb-inicializacion.js")</code> desde la raíz de EVA 3. <a data-doc="doc-3" href="./mongodb-inicializacion.html">Script de inicialización</a></li>
+<li>El script crea la colección cuando falta y actualiza su validador cuando ya existe. Verifica los tipos BSON, las cinco habilidades y la longitud de los campos. Crea el índice compuesto con nombre fijo para que repetir el procedimiento mantenga el mismo índice.</li>
+<li>La colección comienza vacía. La cuenta que usa Spring Boot solo necesita acceso a los documentos. Reserva la creación de colección, el validador y los índices a la cuenta de inicialización.</li>
+</ol>
+<h2>Resultado de validación</h2>
+<p>Se ejecutó el inicializador contra MongoDB Community 8.0.38 local en las bases sintéticas de desarrollo y pruebas. Una segunda ejecución sobre la base de pruebas conservó los dos índices, el validador Strict con acción Error y la colección vacía. MongoDB rechazó un documento inválido con código 121 sin guardar registros.</p>
+<p>Se sustituyó la llamada no disponible <code>assert.commandWorked</code> por una comprobación explícita del resultado del comando. Se conservaron el esquema, las opciones de validación y los índices.</p>
+<p>La configuración de Atlas fue confirmada manualmente desde Data Explorer. El inicializador se ejecutó solo en MongoDB local. En Atlas, la sesión externa de cuenta de aplicación confirmó el acceso de lectura a la colección existente con código de salida 0. La sesión no ejecutó el inicializador ni modificó la colección. Los 53 casos H2 y los 19 casos PostgreSQL local permanecen como referencia del módulo relacional.</p>
+</main>
+</article></html>
